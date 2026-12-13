@@ -301,6 +301,28 @@ background:url(brush_cursor.png) no-repeat center/contain}
 .slipb:hover,.slipb:focus-visible{transform:translateY(-8px) rotate(-1.5deg);outline:none}
 .slipb:focus-visible img{box-shadow:0 0 0 2px var(--amber);border-radius:6px}
 .who:empty{display:none}
+
+/* 對話泡泡：跟頭貼同一行，往右拉出 */
+body .dlg{left:calc(max(3vw,14px) + 78px)!important;bottom:max(14px,env(safe-area-inset-bottom))!important;max-width:min(560px,calc(100vw - 2*max(3vw,14px) - 78px))!important;min-height:64px!important;display:flex!important;flex-direction:column;justify-content:center}
+body .dlg::after{left:-9px!important;bottom:24px!important;border-right:0!important;border-bottom:1px solid var(--line)!important;border-left:1px solid var(--line)!important}
+
+/* 視窗內容超出畫面時，底部跳動的往下箭頭 */
+.more{position:sticky;bottom:0;height:0;overflow:visible;z-index:4;pointer-events:none}
+.more button{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);border:0;background:none;padding:6px 14px;cursor:pointer;pointer-events:auto;opacity:0;transition:opacity .35s;animation:mbob 1.6s ease-in-out infinite}
+.more.on button{opacity:1}
+.more:not(.on) button{pointer-events:none}
+.more svg{display:block;width:34px;height:18px;filter:drop-shadow(0 0 6px rgba(255,200,120,.75))}
+.more svg+svg{margin-top:-6px;opacity:.55}
+@keyframes mbob{0%,100%{transform:translate(-50%,-3px)}50%{transform:translate(-50%,5px)}}
+
+/* 道具箱搬到右上角，計時器旁邊；道具欄往下打開 */
+.hud .invw{margin-left:auto}
+.hud .obj+.invw{margin-left:0}
+.hud .inv{position:fixed!important;top:calc(max(12px,env(safe-area-inset-top)) + 72px)!important;bottom:auto!important;right:max(3vw,14px)!important;transform:translateY(-8px)}
+.hud .inv.on{transform:none}
+#hint,.timer,.title,.wallname{white-space:nowrap;flex:none}
+@media(max-width:480px){.hud{gap:10px}}
+.hud{z-index:4}
 </style>
 </head>
 <body ondragstart="return false">
@@ -308,6 +330,10 @@ background:url(brush_cursor.png) no-repeat center/contain}
 <header class="hud">
   <div class="title">湖畔小屋</div><div class="wallname" id="wall">湖景窗</div>
   <div class="obj">目標：<b id="obj">找到離開小屋的方法</b></div>
+  <div class="invw">
+    <div class="inv" id="tray"><div class="trayhd"><p id="invlabel">道具欄</p><button class="bx" id="trayx" aria-label="收起道具箱">×</button></div><div class="slots" id="slots"></div></div>
+    <button id="bag" aria-label="道具箱" aria-expanded="false"><img src="bag_s.webp" alt=""><span id="bagsel"></span><b id="badge">0</b></button>
+  </div>
   <div class="timer" id="timer" aria-label="經過時間">00:00</div>
   <button class="btn" id="hint">提示</button>
 </header>
@@ -318,10 +344,6 @@ background:url(brush_cursor.png) no-repeat center/contain}
   <div class="dlg" id="dlg" role="status" aria-live="polite">
     <button class="bx" id="dlgx" aria-label="收起對話">×</button>
     <p class="who" id="who"></p><p id="line"></p>
-  </div>
-  <div class="invw">
-    <div class="inv" id="tray"><div class="trayhd"><p id="invlabel">道具欄</p><button class="bx" id="trayx" aria-label="收起道具箱">×</button></div><div class="slots" id="slots"></div></div>
-    <button id="bag" aria-label="道具箱" aria-expanded="false"><img src="bag_s.webp" alt=""><span id="bagsel"></span><b id="badge">0</b></button>
   </div>
 </footer>
 
@@ -449,7 +471,11 @@ const lineEl=document.getElementById('line'),whoEl=document.getElementById('who'
 let typing=null,full='';
 const dlgEl=document.getElementById('dlg'),avEl=document.getElementById('av');let hideT=null;
 function bubble(on,ms){clearTimeout(hideT);dlgEl.classList.toggle('on',on);if(on){avEl.classList.remove('new');if(ms)hideT=setTimeout(()=>{dlgEl.classList.remove('on')},ms)}}
-function speak(who,t){if(typeof trayEl!=='undefined'&&trayEl.classList.contains('on'))tray(false);whoEl.textContent=who;full=t;clearInterval(typing);bubble(true,4200+t.length*90);
+const HELD_LINES=[];let heldT=null,holdLines=false;
+function subOpen(){return holdLines||M.classList.contains('on')}
+function flushHeld(){clearTimeout(heldT);if(!HELD_LINES.length||subOpen())return;const [w,t]=HELD_LINES.shift();speak(w,t);if(HELD_LINES.length)heldT=setTimeout(flushHeld,2400+t.length*110)}
+let lastSpeak=0,lastLine=null;
+function speak(who,t){if(subOpen()){HELD_LINES.push([who,t]);return}lastSpeak=Date.now();lastLine=[who,t];if(typeof trayEl!=='undefined'&&trayEl.classList.contains('on'))tray(false);whoEl.textContent=who;full=t;clearInterval(typing);bubble(true,4200+t.length*90);
   if(matchMedia('(prefers-reduced-motion:reduce)').matches){lineEl.textContent=t;return}
   let i=0;lineEl.innerHTML='';const gh=document.createElement('span'),ty=document.createElement('span');gh.className='gh';gh.setAttribute('aria-hidden','true');gh.textContent=t;ty.className='ty';lineEl.append(gh,ty);
   typing=setInterval(()=>{ty.textContent=t.slice(0,++i);if(i>=t.length)clearInterval(typing)},30)}
@@ -484,8 +510,18 @@ function showGet(src,name,done){const g=document.getElementById('get');
 
 /* ---------- 彈窗 ---------- */
 const M=document.getElementById('m'),MC=document.getElementById('mc');let onClose=null,cleanup=null;
-function modal(html,cb,wide){if(cleanup){cleanup();cleanup=null}MC.className='card'+(wide?' wide':'');MC.innerHTML='<button class="bx mx" data-close aria-label="關閉">×</button>'+html;M.classList.add('on');onClose=cb||null;(MC.querySelector('[data-close]')||MC.querySelector('button'))?.focus()}
-function close(){M.classList.remove('on');if(cleanup){cleanup();cleanup=null}const c=onClose;onClose=null;if(c)c()}
+const MORE_SVG='<svg viewBox="0 0 34 18"><path d="M4 4l13 10L30 4" fill="none" stroke="#f3c878" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+let moreT=null;
+function setupMore(){clearInterval(moreT);const m=document.createElement('div');m.className='more';m.setAttribute('aria-hidden','true');m.innerHTML='<button tabindex="-1">'+MORE_SVG+MORE_SVG+'</button>';MC.appendChild(m);
+  m.querySelector('button').onclick=()=>MC.scrollBy({top:MC.clientHeight*.7,behavior:'smooth'});
+  const upd=()=>{if(!M.classList.contains('on')){clearInterval(moreT);return}
+    const left=MC.scrollHeight-MC.clientHeight-MC.scrollTop;let on=left>28;
+    const pill=MC.querySelector('.zpill');if(pill){const r=pill.getBoundingClientRect(),c=MC.getBoundingClientRect();if(r.bottom>c.top&&r.top<c.bottom)on=false}
+    m.classList.toggle('on',on)};
+  upd();moreT=setInterval(upd,300)}
+
+function modal(html,cb,wide){if(cleanup){cleanup();cleanup=null}MC.className='card'+(wide?' wide':'');MC.innerHTML='<button class="bx mx" data-close aria-label="關閉">×</button>'+html;M.classList.add('on');onClose=cb||null;setupMore();clearTimeout(heldT);if(dlgEl.classList.contains('on')&&lastLine&&Date.now()-lastSpeak<1200&&!HELD_LINES.includes(lastLine))HELD_LINES.unshift(lastLine);bubble(false);(MC.querySelector('[data-close]')||MC.querySelector('button'))?.focus()}
+function close(){M.classList.remove('on');if(cleanup){cleanup();cleanup=null}const c=onClose;onClose=null;holdLines=true;try{if(c)c()}finally{holdLines=false}setTimeout(flushHeld,250)}
 M.addEventListener('click',e=>{if(e.target===M||e.target.closest('[data-close]'))close()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&M.classList.contains('on'))close()});
 
