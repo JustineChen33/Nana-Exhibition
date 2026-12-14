@@ -734,8 +734,10 @@ let moreT=null;
 function setupMore(){clearInterval(moreT);const m=document.createElement('div');m.className='more';m.setAttribute('aria-hidden','true');m.innerHTML='<button tabindex="-1">'+MORE_SVG+MORE_SVG+'</button>';MC.appendChild(m);
   m.querySelector('button').onclick=()=>MC.scrollBy({top:MC.clientHeight*.7,behavior:'smooth'});
   const upd=()=>{if(!M.classList.contains('on')){clearInterval(moreT);return}
-    const left=MC.scrollHeight-MC.clientHeight-MC.scrollTop;let on=left>28;
-    const pill=MC.querySelector('.zpill');if(pill){const r=pill.getBoundingClientRect(),c=MC.getBoundingClientRect();if(r.bottom>c.top&&r.top<c.bottom)on=false}
+    const cr=MC.getBoundingClientRect();let maxb=-1e9;
+    MC.querySelectorAll('*').forEach(e=>{if(e===m||m.contains(e)||e.classList.contains('rays')||e.classList.contains('glow'))return;const r=e.getBoundingClientRect();if(!r.width||!r.height)return;const cs=getComputedStyle(e);if(cs.visibility==='hidden'||cs.display==='none'||+cs.opacity===0)return;if(r.bottom>maxb)maxb=r.bottom});
+    let on=maxb-cr.bottom>40&&MC.scrollHeight-MC.clientHeight-MC.scrollTop>8;
+    const pill=MC.querySelector('.zpill,.sghint');if(pill){const r=pill.getBoundingClientRect(),c=MC.getBoundingClientRect();if(r.bottom>c.top&&r.top<c.bottom)on=false}
     m.classList.toggle('on',on)};
   upd();moreT=setInterval(upd,300)}
 
@@ -785,7 +787,7 @@ function openRecipe(){
     if(!G.recipeRead){G.recipeRead=true;say('「要用糖」被人用硃砂圈了起來……約魚重量的百分之一。');setObj('用桌上的銅秤，替這條魚秤糖')}},true);
   const bk=document.getElementById('bk'),bb=document.getElementById('bkb');
   const T=matchMedia('(prefers-reduced-motion:reduce)').matches?[0,0,0]:[1800,2700,3700];const ts=[];
-  ts.push(setTimeout(()=>bb.classList.add('open'),T[0]));ts.push(setTimeout(()=>bk.classList.add('shine'),T[1]));ts.push(setTimeout(()=>bk.classList.add('reveal'),T[2]));
+  ts.push(setTimeout(()=>bb.classList.add('open'),T[0]));ts.push(setTimeout(()=>bk.classList.add('shine'),T[1]));ts.push(setTimeout(()=>bk.classList.add('reveal'),T[2]));ts.push(setTimeout(()=>bk.querySelectorAll('.rays,.glow').forEach(e=>e.style.display='none'),T[2]+1700));
   cleanup=()=>ts.forEach(clearTimeout)}
 
 /* ---------- 廚房：銅秤 ---------- */
@@ -826,7 +828,7 @@ function openYZ(){
   document.getElementById('yztr').onclick=()=>{const b=document.getElementById('yztrb');b.hidden=!b.hidden};bindLdgPic();
   const bk=document.getElementById('bk'),bb=document.getElementById('bkb');
   const T=matchMedia('(prefers-reduced-motion:reduce)').matches?[0,0,0]:[1800,2700,3700];const ts=[];
-  ts.push(setTimeout(()=>bb.classList.add('open'),T[0]));ts.push(setTimeout(()=>bk.classList.add('shine'),T[1]));ts.push(setTimeout(()=>bk.classList.add('reveal'),T[2]));
+  ts.push(setTimeout(()=>bb.classList.add('open'),T[0]));ts.push(setTimeout(()=>bk.classList.add('shine'),T[1]));ts.push(setTimeout(()=>bk.classList.add('reveal'),T[2]));ts.push(setTimeout(()=>bk.querySelectorAll('.rays,.glow').forEach(e=>e.style.display='none'),T[2]+1700));
   cleanup=()=>ts.forEach(clearTimeout)}
 
 /* ---------- 假山：十番鼓 ---------- */

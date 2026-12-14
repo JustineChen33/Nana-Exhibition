@@ -237,7 +237,7 @@ img{-webkit-user-drag:none;user-drag:none}
 @media (prefers-reduced-motion:reduce){.sghint span{animation:none}}
 
 /* 第一幕電視：跳出來的老電視 */
-.card.tvcard{width:min(880px,100%);background:transparent;border:0;box-shadow:none;padding:8px 4px 4px;overflow:visible}
+.card.tvcard{width:min(880px,100%);width:min(880px,100%,calc((100vh - 146px)*1.9));width:min(880px,100%,calc((100dvh - 146px)*1.9));background:transparent;border:0;box-shadow:none;padding:8px 4px 4px;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .card.tvcard>.mx{top:2px;right:2px;z-index:3}
 .tvset{position:relative;margin:34px auto 0;width:100%;filter:drop-shadow(0 30px 40px rgba(0,0,0,.7))}
 .tvset .ant{position:absolute;left:38%;top:-34px;width:110px;height:40px;pointer-events:none}
@@ -402,7 +402,7 @@ const SPOTS=[
  {id:'chair',w:2,x:2232,y:716,n:'扶手椅上的毛毯',act(){
    if(G.hasTowel)return say('毛毯底下什麼都沒有了。');
    this.done=true;G.hasTowel=true;showGet('towel.webp','繡著梅花的白毛巾',()=>{take('cloth');say('我把厚毛毯掀開，一條毛巾掉了出來。角落繡著一枝梅花。')});}},
- {id:'drawer',w:2,x:308,y:823,n:'床頭櫃抽屜',act(){
+ {id:'drawer',w:2,x:355,y:810,n:'床頭櫃抽屜',act(){
    if(!G.poemSolved)return say('抽屜還鎖著。');
    if(G.hasRemote)return say('抽屜已經空了。');
    G.hasRemote=true;S.f.remote=true;this.done=true;showGet('remote_icon.webp','電視遙控器',()=>{take('remote');say('拿起抽屜裡的東西——電視遙控器。');setObj('用遙控器打開客廳的電視')});}},
@@ -438,7 +438,8 @@ heroEl.style.left=(HERO.x/IW*100)+'%';heroEl.style.top=((HERO.y-HERO.h)/IH*100)+
 tvEl.addEventListener('click',()=>{if(!S.over){SPOTS.find(s=>s.id==='tv').act();renderInv();showSpots()}});
 function availH(){return stage.clientHeight}
 function clampPan(){const aw=stage.clientWidth,ah=availH(),vw=IW*sc,vh=IH*sc;
-  px=Math.min(0,Math.max(aw-vw,px));py=Math.min(0,Math.max(Math.min(0,ah-vh),py));view.style.transform=`translate(${px}px,${py}px)`}
+  const OVS=ah<560?96:0;  // 手機橫放時可以多拖一點，讓角落的東西露出頭貼
+  px=Math.min(OVS,Math.max(aw-vw-OVS,px));py=Math.min(0,Math.max(Math.min(0,ah-vh),py));view.style.transform=`translate(${px}px,${py}px)`}
 function layout(c){IH=IHS[wall];const aw=stage.clientWidth,ah=availH();sc=Math.max(aw/IW,ah/IH);view.style.width=IW*sc+'px';view.style.height=IH*sc+'px';
   view.style.setProperty('--u',(IW*sc/100)+'px');xhEl.style.fontSize=(IH*sc*240/1438*0.25)+'px';if(c){px=(aw-IW*sc)/2;py=(ah-IH*sc)/2}clampPan()}
 const ro=new ResizeObserver(()=>layout(true));ro.observe(stage);
@@ -515,8 +516,10 @@ let moreT=null;
 function setupMore(){clearInterval(moreT);const m=document.createElement('div');m.className='more';m.setAttribute('aria-hidden','true');m.innerHTML='<button tabindex="-1">'+MORE_SVG+MORE_SVG+'</button>';MC.appendChild(m);
   m.querySelector('button').onclick=()=>MC.scrollBy({top:MC.clientHeight*.7,behavior:'smooth'});
   const upd=()=>{if(!M.classList.contains('on')){clearInterval(moreT);return}
-    const left=MC.scrollHeight-MC.clientHeight-MC.scrollTop;let on=left>28;
-    const pill=MC.querySelector('.zpill');if(pill){const r=pill.getBoundingClientRect(),c=MC.getBoundingClientRect();if(r.bottom>c.top&&r.top<c.bottom)on=false}
+    const cr=MC.getBoundingClientRect();let maxb=-1e9;
+    MC.querySelectorAll('*').forEach(e=>{if(e===m||m.contains(e)||e.classList.contains('rays')||e.classList.contains('glow'))return;const r=e.getBoundingClientRect();if(!r.width||!r.height)return;const cs=getComputedStyle(e);if(cs.visibility==='hidden'||cs.display==='none'||+cs.opacity===0)return;if(r.bottom>maxb)maxb=r.bottom});
+    let on=maxb-cr.bottom>40&&MC.scrollHeight-MC.clientHeight-MC.scrollTop>8;
+    const pill=MC.querySelector('.zpill,.sghint');if(pill){const r=pill.getBoundingClientRect(),c=MC.getBoundingClientRect();if(r.bottom>c.top&&r.top<c.bottom)on=false}
     m.classList.toggle('on',on)};
   upd();moreT=setInterval(upd,300)}
 
@@ -690,7 +693,7 @@ function openJiaxuan(){
   ts.push(setTimeout(()=>bb.classList.add('open'),T[0]));
   const fx=bookFX(document.getElementById('bkfx'));
   ts.push(setTimeout(()=>{bk.classList.add('shine');fx.start()},T[1]));
-  ts.push(setTimeout(()=>bk.classList.add('reveal'),T[2]));
+  ts.push(setTimeout(()=>bk.classList.add('reveal'),T[2]));ts.push(setTimeout(()=>bk.querySelectorAll('.rays,.glow').forEach(e=>e.style.display='none'),T[2]+1700));
   ts.push(setTimeout(()=>bp.classList.add('on'),T[4]));
   cleanup=()=>{ts.forEach(clearTimeout);fx.stop()}}
 
