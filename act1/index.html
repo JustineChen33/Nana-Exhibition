@@ -1,12 +1,31 @@
 <!DOCTYPE html>
 <meta charset="utf-8">
 <html lang="zh-Hant">
-<head>
+<head><link rel="icon" href="data:,"><link rel="preload" as="image" href="w0.jpg" fetchpriority="high"><script>(function(){
+// 網站版：第一個畫面需要的圖先下載，其他圖等客廳出來後才開始下載
+var LATE={"mag_icon.png": 1, "sanguo_cover.jpg": 1, "w2.webp": 1, "slip_6.webp": 1, "w1.jpg": 1, "heroine.webp": 1, "slip_4.webp": 1, "notes_page.jpg": 1, "tanxi.jpg": 1, "slip_2.webp": 1, "shujiu.mp4": 1, "grid_zoom.webp": 1, "lamp_icon.webp": 1, "w3b.jpg": 1, "slip_3.webp": 1, "brush_icon.png": 1, "coat_note.jpg": 1, "xuan_c.webp": 1, "towel.webp": 1, "towel_s.png": 1, "slip_7.webp": 1, "slip_5.webp": 1, "duobao_zoom.webp": 1, "fog_tex.webp": 1, "ox_glass_p.webp": 1, "suishi.jpg": 1, "xh_print.jpg": 1, "w3open.jpg": 1, "mag_frame.webp": 1, "ox_blur.jpg": 1, "jiaxuan_page.jpg": 1, "shujiu_poster.jpg": 1, "slip_1.webp": 1, "slip_0.webp": 1, "ox.jpg": 1, "w3.jpg": 1, "remote_icon.webp": 1, "w2_fog.webp": 1, "ladder_icon.png": 1},FIRST_IMG="w0.jpg",released=false,PEND=[];
+function key(u){u=String(u);return u.replace(/^\.\//,'').split('?')[0].split('#')[0]}
+function W(el,attr,v){if(released||typeof v!=='string'||/^(blob:|data:|https?:|#|about:)/.test(v))return v;var k=key(v);if(LATE[k]){PEND.push([el,attr,v]);return null}return v}
+var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
+Object.defineProperty(HTMLImageElement.prototype,'src',{get:d.get,set:function(v){var r=W(this,'src',v);if(r!==null)d.set.call(this,r)},configurable:true});
+var m=Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype,'src');
+Object.defineProperty(HTMLMediaElement.prototype,'src',{get:m.get,set:function(v){var r=W(this,'src',v);if(r!==null)m.set.call(this,r)},configurable:true});
+var sa=Element.prototype.setAttribute;
+Element.prototype.setAttribute=function(n,v){if(n==='src'||n==='poster'){var r=W(this,n,v);if(r===null)return}return sa.call(this,n,v)};
+var NA=window.Audio;window.Audio=function(u){var a=new NA();if(u!==undefined)a.src=u;return a};window.Audio.prototype=NA.prototype;
+function scan(root){[root].concat([].slice.call(root.querySelectorAll?root.querySelectorAll('[data-lsrc]'):[])).forEach(function(e){})}
+var mo=new MutationObserver(function(L){if(released)return;L.forEach(function(r){[].slice.call(r.addedNodes).forEach(function(n){if(n.nodeType!==1)return;[n].concat([].slice.call(n.querySelectorAll?n.querySelectorAll('[src],[poster]'):[])).forEach(function(e){['src','poster'].forEach(function(a){var v=e.getAttribute&&e.getAttribute(a);if(v&&W(e,a,v)===null)e.removeAttribute(a)})})})})});
+mo.observe(document.documentElement,{subtree:true,childList:true});
+function release(){if(released)return;released=true;mo.disconnect();PEND.forEach(function(p){if(p[1]==='src'&&p[0] instanceof HTMLImageElement)d.set.call(p[0],p[2]);else if(p[1]==='src'&&p[0] instanceof HTMLMediaElement)m.set.call(p[0],p[2]);else sa.call(p[0],p[1],p[2])});PEND=[];document.querySelectorAll('[data-lsrc]').forEach(function(e){d.set.call(e,e.getAttribute('data-lsrc'));e.removeAttribute('data-lsrc')})}
+var w=new Image();w.onload=w.onerror=function(){setTimeout(release,150)};d.set.call(w,FIRST_IMG);
+setTimeout(release,6000);
+})()
+</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>第一幕 Remembering</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&display=swap"></noscript>
 <style>
 /* VOICE: hushed, suspenseful, a mystery novel you play
    IDEA: the screen is a point-and-click adventure HUD laid over the cabin
@@ -326,7 +345,7 @@ body .dlg::after{left:-9px!important;bottom:24px!important;border-right:0!import
 </style>
 </head>
 <body ondragstart="return false">
-<div id="stage"><div id="view"><img id="im0" alt=""><img id="im1" alt="" style="opacity:0"><div id="glass"><img src="ox_glass_p.webp" alt="" draggable="false"><canvas id="fog" width="658" height="752"></canvas></div><img id="hero" src="heroine.webp" alt="娜娜"><button id="tv" aria-label="電視"></button><div id="xh" aria-hidden="true" style="display:none!important"></div><div id="elock"></div><div id="spots"></div></div></div>
+<div id="stage"><div id="view"><img id="im0" alt=""><img id="im1" alt="" style="opacity:0"><div id="glass"><img data-lsrc="ox_glass_p.webp" alt="" draggable="false"><canvas id="fog" width="658" height="752"></canvas></div><img id="hero" data-lsrc="heroine.webp" alt="娜娜"><button id="tv" aria-label="電視"></button><div id="xh" aria-hidden="true" style="display:none!important"></div><div id="elock"></div><div id="spots"></div></div></div>
 <header class="hud">
   <div class="title">湖畔小屋</div><div class="wallname" id="wall">湖景窗</div>
   <div class="obj">目標：<b id="obj">找到離開小屋的方法</b></div>
@@ -544,9 +563,10 @@ function notes(){
 function quiz(){const z=QZ[qi];
   modal(`<h2>第${qi===0?'一':'二'}題</h2><p style="margin:0 0 12px">${z.q}</p><div class="slips">${z.o.map((o,i)=>`<button class="slipb" data-q="${i}" aria-label="${o}"><img src="${SLIP[o]}" alt="" draggable="false"></button>`).join('')}</div>
    <p class="small" style="margin:12px 0 0">屋子裡藏著更多線索，去找找看</p><div class="row"><button class="btn" data-close>放下筆記</button></div>`)}
+function solvePoem(){if(G.poemSolved)return;G.poemSolved=true;S.f.quiz=true;SPOTS.find(s=>s.id==='notes').done=true;showSpots()}
+function poemClick(){say('隔壁臥室傳來喀的一聲。');setObj('去臥室打開床頭櫃抽屜')}
 function quizEnd(){
-  if(qok.every(Boolean)){G.poemSolved=true;S.f.quiz=true;SPOTS.find(s=>s.id==='notes').done=true;close();showSpots();
-    notes();setTimeout(()=>{say('隔壁臥室傳來喀的一聲。');setObj('去臥室打開床頭櫃抽屜')},300);return}
+  if(qok.every(Boolean)){solvePoem();close();notes();return}
   modal(`<h2>還沒讀懂</h2><p style="margin:0">兩題都要答對才行。</p><div class="row"><button class="btn" data-close>放下筆記</button><button class="btn hi" id="qstart">再試一次</button></div>`)}
 
 /* 擦窗：直接在場景裡的玻璃上擦 */
@@ -614,7 +634,8 @@ MC.addEventListener('click',e=>{
         const fx=scatterFX(document.getElementById('okfx'));setTimeout(()=>fx.start(),250);cleanup=()=>fx.stop();return}
       modal(`<h2>${z.wrong}</h2><div class="zhu"><b>小注</b>${z.ex}</div><div class="row"><button class="btn hi" id="qnext">下一題</button></div>`);return}
     if(!ok){modal(`<h2>${z.wrong}</h2><div class="row"><button class="btn" data-close>放下筆記</button><button class="btn hi" id="qstart">再試一次</button></div>`);return}
-    modal(`<h2>答對了</h2><div class="sgw okw" id="okw"><img class="sgc" style="width:100%;max-width:100%;height:auto;max-height:62dvh;object-fit:contain" src="ox.jpg" alt="世說新語白描：王愷與他的牛八百里駮"></div><div class="row"><button class="btn hi" id="qdone">繼續</button></div>`);
+    const allOk=qok.every(Boolean);if(allOk)solvePoem();
+    modal(`<h2>答對了</h2><div class="sgw okw" id="okw"><img class="sgc" style="width:100%;max-width:100%;height:auto;max-height:62dvh;object-fit:contain" src="ox.jpg" alt="世說新語白描：王愷與他的牛八百里駮"></div><div class="row"><button class="btn hi" id="qdone">繼續</button></div>`,allOk?()=>setTimeout(poemClick,300):null);
     const fx=scatterFX(document.getElementById('okfx')||document.getElementById('okw').appendChild(Object.assign(document.createElement('canvas'),{className:'okfx',id:'okfx'})));setTimeout(()=>fx.start(),250);cleanup=()=>fx.stop();return}
   if(e.target.id==='qdone'){return quizEnd()}
   if(e.target.id==='qnext'){qi=1;return quiz()}
