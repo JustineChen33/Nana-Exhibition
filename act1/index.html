@@ -3,9 +3,9 @@
 <html lang="zh-Hant">
 <head><link rel="icon" href="data:,"><link rel="preload" as="image" href="w0.jpg" fetchpriority="high"><script>(function(){
 // 網站版：第一個畫面需要的圖先下載，其他圖等客廳出來後才開始下載
-var LATE={"mag_icon.png": 1, "sanguo_cover.jpg": 1, "w2.webp": 1, "slip_6.webp": 1, "w1.jpg": 1, "heroine.webp": 1, "slip_4.webp": 1, "notes_page.jpg": 1, "tanxi.jpg": 1, "slip_2.webp": 1, "shujiu.mp4": 1, "grid_zoom.webp": 1, "lamp_icon.webp": 1, "w3b.jpg": 1, "slip_3.webp": 1, "brush_icon.png": 1, "coat_note.jpg": 1, "xuan_c.webp": 1, "towel.webp": 1, "towel_s.png": 1, "slip_7.webp": 1, "slip_5.webp": 1, "duobao_zoom.webp": 1, "fog_tex.webp": 1, "ox_glass_p.webp": 1, "suishi.jpg": 1, "xh_print.jpg": 1, "w3open.jpg": 1, "mag_frame.webp": 1, "ox_blur.jpg": 1, "jiaxuan_page.jpg": 1, "shujiu_poster.jpg": 1, "slip_1.webp": 1, "slip_0.webp": 1, "ox.jpg": 1, "w3.jpg": 1, "remote_icon.webp": 1, "w2_fog.webp": 1, "ladder_icon.png": 1},FIRST_IMG="w0.jpg",released=false,PEND=[];
+var LATE={"heroine.webp": 1, "mag_icon.png": 1, "duobao_zoom.webp": 1, "jiaxuan_page.jpg": 1, "slip_7.webp": 1, "grid_zoom.webp": 1, "ox_glass_p.webp": 1, "towel_s.png": 1, "ox_blur.jpg": 1, "w2_fog.webp": 1, "suishi.jpg": 1, "w2.webp": 1, "shujiu.mp4": 1, "xh_print.jpg": 1, "ladder_icon.png": 1, "xuan_c.webp": 1, "shujiu_poster.jpg": 1, "w3b.jpg": 1, "remote_icon.webp": 1, "w1.jpg": 1, "w3.jpg": 1, "fog_tex.webp": 1, "lamp_icon.webp": 1, "slip_0.webp": 1, "notes_page.jpg": 1, "mag_frame.webp": 1, "towel.webp": 1, "slip_2.webp": 1, "slip_1.webp": 1, "slip_3.webp": 1, "sanguo_cover.jpg": 1, "coat_note.jpg": 1, "ox.jpg": 1, "slip_5.webp": 1, "tanxi.jpg": 1, "slip_6.webp": 1, "slip_4.webp": 1, "brush_icon.png": 1, "w3open.jpg": 1},FIRST_IMG="w0.jpg",released=false,PEND=[],BL={};
 function key(u){u=String(u);return u.replace(/^\.\//,'').split('?')[0].split('#')[0]}
-function W(el,attr,v){if(released||typeof v!=='string'||/^(blob:|data:|https?:|#|about:)/.test(v))return v;var k=key(v);if(LATE[k]){PEND.push([el,attr,v]);return null}return v}
+function W(el,attr,v){if(typeof v!=='string'||/^(blob:|data:|https?:|#|about:)/.test(v))return v;var k=key(v);if(BL[k])return BL[k];if(released)return v;if(LATE[k]){PEND.push([el,attr,v]);return null}return v}
 var d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');
 Object.defineProperty(HTMLImageElement.prototype,'src',{get:d.get,set:function(v){var r=W(this,'src',v);if(r!==null)d.set.call(this,r)},configurable:true});
 var m=Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype,'src');
@@ -14,9 +14,11 @@ var sa=Element.prototype.setAttribute;
 Element.prototype.setAttribute=function(n,v){if(n==='src'||n==='poster'){var r=W(this,n,v);if(r===null)return}return sa.call(this,n,v)};
 var NA=window.Audio;window.Audio=function(u){var a=new NA();if(u!==undefined)a.src=u;return a};window.Audio.prototype=NA.prototype;
 function scan(root){[root].concat([].slice.call(root.querySelectorAll?root.querySelectorAll('[data-lsrc]'):[])).forEach(function(e){})}
-var mo=new MutationObserver(function(L){if(released)return;L.forEach(function(r){[].slice.call(r.addedNodes).forEach(function(n){if(n.nodeType!==1)return;[n].concat([].slice.call(n.querySelectorAll?n.querySelectorAll('[src],[poster]'):[])).forEach(function(e){['src','poster'].forEach(function(a){var v=e.getAttribute&&e.getAttribute(a);if(v&&W(e,a,v)===null)e.removeAttribute(a)})})})})});
+var mo=new MutationObserver(function(L){L.forEach(function(r){[].slice.call(r.addedNodes).forEach(function(n){if(n.nodeType!==1)return;[n].concat([].slice.call(n.querySelectorAll?n.querySelectorAll('[src],[poster]'):[])).forEach(function(e){['src','poster'].forEach(function(a){var v=e.getAttribute&&e.getAttribute(a);if(!v)return;var r=W(e,a,v);if(r===null)e.removeAttribute(a);else if(r!==v)sa.call(e,a,r)})})})})});
 mo.observe(document.documentElement,{subtree:true,childList:true});
-function release(){if(released)return;released=true;mo.disconnect();PEND.forEach(function(p){if(p[1]==='src'&&p[0] instanceof HTMLImageElement)d.set.call(p[0],p[2]);else if(p[1]==='src'&&p[0] instanceof HTMLMediaElement)m.set.call(p[0],p[2]);else sa.call(p[0],p[1],p[2])});PEND=[];document.querySelectorAll('[data-lsrc]').forEach(function(e){d.set.call(e,e.getAttribute('data-lsrc'));e.removeAttribute('data-lsrc')})}
+function release(){if(released)return;released=true;prefetchVideo();PEND.forEach(function(p){if(p[1]==='src'&&p[0] instanceof HTMLImageElement)d.set.call(p[0],p[2]);else if(p[1]==='src'&&p[0] instanceof HTMLMediaElement)m.set.call(p[0],p[2]);else sa.call(p[0],p[1],p[2])});PEND=[]}
+// 數九歌影片整個先下載成本機檔案再播放：不依賴網站伺服器是否支援分段下載（iPhone 需要）
+function prefetchVideo(){try{fetch('shujiu.mp4').then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){BL['shujiu.mp4']=URL.createObjectURL(b.type?b:new Blob([b],{type:'video/mp4'}))}).catch(function(){})}catch(e){}}
 var w=new Image();w.onload=w.onerror=function(){setTimeout(release,150)};d.set.call(w,FIRST_IMG);
 setTimeout(release,6000);
 })()
@@ -613,7 +615,8 @@ function broadcast(){bgm1On=true;fadeBgm1();
   const snow=()=>{const im=cx.createImageData(160,100);for(let i=0;i<im.data.length;i+=4){const g=Math.random()*255|0;im.data[i]=im.data[i+1]=im.data[i+2]=g;im.data[i+3]=255}cx.putImageData(im,0,0);
     if(performance.now()-t0<1300)raf=requestAnimationFrame(snow);else{sn.style.transition='opacity .4s';sn.style.opacity=0}};
   requestAnimationFrame(()=>tvs.classList.add('on'));snow();
-  tm=setTimeout(()=>{v.play().catch(()=>{v.controls=true})},900);
+  v.src=v.getAttribute('src');  // 先把影片來源定下來，避免播放開始後又被換來源打斷
+  v.play().catch(e=>{if(e&&e.name==='AbortError')v.play().catch(()=>{v.controls=true});else v.controls=true});  // 在點擊當下就開始播放（iPhone 規定要在點擊時開始）；雜訊畫面會先蓋住前一秒
   const done=()=>{S.f.tvDone=true};
   v.addEventListener('timeupdate',()=>{if(v.duration&&v.currentTime>v.duration-3)done()});v.addEventListener('ended',done);
   cleanup=()=>{clearTimeout(tm);cancelAnimationFrame(raf);try{v.pause()}catch(e){}};
